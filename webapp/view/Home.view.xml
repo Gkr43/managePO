@@ -1,0 +1,576 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mvc:View
+	controllerName="invictusbs.ui5.inventory.manage.purchaseorder.controller.Home"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:l="sap.ui.layout"
+	xmlns:f="sap.ui.layout.form"
+	xmlns:u="sap.ui.unified"
+	class="sapUiSizeCompact">
+
+	<Page
+		id="pgHome"
+		showHeader="false"
+		enableScrolling="true">
+
+		<content>
+
+			<VBox class="sapUiSmallMargin">
+
+				<!-- Toolbar -->
+				<Toolbar>
+
+    <Title
+    id="idPageTitle"
+    text="{viewModel>/pageTitle}"
+	level="H2" />
+
+    <ToolbarSpacer/>
+
+    <!-- INITIAL + DISPLAY -->
+    <Button
+        id="idBtnDisplay"
+        text="Display Document"
+        icon="sap-icon://display"
+        press="onDisplayDocument"
+        visible="{= ${viewModel>/screenState} === 'INITIAL' || ${viewModel>/screenState} === 'DISPLAY'}"/>
+
+    <Button
+        id="idBtnCreateDoc"
+        text="Create Document"
+        icon="sap-icon://add-document"
+        press="onCreateDocument"
+        visible="{= ${viewModel>/screenState} === 'INITIAL' || ${viewModel>/screenState} === 'DISPLAY'}"/>
+
+    <!-- DISPLAY only -->
+    <Button
+        id="idBtnEdit"
+        text="Edit Document"
+        icon="sap-icon://edit"
+        press="onEditDocument"
+        visible="{= ${viewModel>/screenState} === 'DISPLAY'}"/>
+
+    <Button
+        id="idBtnPrint"
+        text="Print"
+        icon="sap-icon://print"
+        visible="{= ${viewModel>/screenState} === 'DISPLAY'}"/>
+
+    <!-- DISPLAY + EDIT -->
+    <Button
+        id="idBtnPrintPreview"
+        text="Print Preview"
+        icon="sap-icon://print"
+        press="onPrintPreview"
+        visible="{= ${viewModel>/screenState} === 'DISPLAY' || ${viewModel>/screenState} === 'EDIT'}"/>
+
+    <!-- CREATE only -->
+    <Button
+        id="idBtnSave"
+        text="Save Document"
+        icon="sap-icon://save"
+        type="Emphasized"
+        press="onSaveDocument"
+        visible="{= ${viewModel>/screenState} === 'CREATE'}"/>
+
+    <!-- EDIT only -->
+    <Button
+        id="idBtnUpdate"
+        text="Update Document"
+        icon="sap-icon://save"
+        type="Emphasized"
+        press="onUpdateDocument"
+        visible="{= ${viewModel>/screenState} === 'EDIT'}"/>
+
+    <!-- CREATE + EDIT -->
+    <Button
+        id="idBtnCancelDoc"
+        text="Cancel Document"
+        type="Reject"
+        icon="sap-icon://sys-cancel"
+        press="onCancelDocument"
+        visible="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}"/>
+
+    <Button
+    id="idBtnMore"
+    icon="sap-icon://slim-arrow-down"
+    press="onMorePress"/>
+
+</Toolbar>
+				<!-- Header Form -->
+				<VBox class="sapUiSmallMarginBottom">
+
+    <Title text="" level="H2"/>
+
+    <l:Grid
+        defaultSpan="XL4 L4 M6 S12"
+        hSpacing="1"
+        vSpacing="1">
+
+        <!-- Row 1 -->
+
+        <VBox>
+    <Label text="DOCUMENT SEARCH"/>
+    <SearchField
+    id="idDocSearch"
+    width="100%"
+    value="{viewModel>/searchTerm}"
+    maxLength="10"
+    search="onDisplayDocument"
+    liveChange="onDocSearchLiveChange"
+    enabled="{= ${viewModel>/screenState} !== 'CREATE'}"/>
+    <!-- <SearchField
+    id="idDocSearch"
+    width="100%"
+    value="{viewModel>/searchTerm}"
+    search="onDisplayDocument"
+    enabled="{= ${viewModel>/screenState} !== 'CREATE'}"/> -->
+</VBox>
+
+       <VBox>
+    <Label text="DOCUMENT TYPE"/>
+    <!-- line 13 chaged by ganesh -->
+    <!-- enabled="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}" -->
+    <Select
+        id="idDocType"
+        width="100%"
+        enabled="{= ${viewModel>/screenState} === 'CREATE'}"
+        selectedKey="{poDisplay>/header/docType}"
+        items="{docTypes>/results}">
+        
+        <core:Item
+    key="{docTypes>Key}"
+    text="{docTypes>Key} - {docTypes>Value}"/>    
+    </Select>
+</VBox>
+
+        
+       <VBox>
+    <Label text="SUPPLIER/DC/PLANT/(SOURCE SITE)"/>
+    <Input
+        id="idSrcSite"
+        width="100%"
+        editable="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}"
+        value="{poDisplay>/header/supplier}"
+        description="{poDisplay>/header/supplierDesc}"
+        fieldWidth="35%"
+        valueHelpOnly="true"
+        showValueHelp="true"
+        valueHelpRequest="onSrcSiteValueHelp"/>
+</VBox>
+
+        <!-- Row 2 -->
+
+        <!-- <VBox>
+            <Label text="DESTINATION SITE(ASSIGNED)"/>
+            <Input
+                value="{poDisplay>/header/destSiteDesc}"
+                editable="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}"/>
+        </VBox> -->
+        <VBox>
+    <Label text="DESTINATION SITE(ASSIGNED)"/>
+    <Input
+    id="idDestSite"
+    width="100%"
+    editable="false"
+    value="{poDisplay>/header/destSite}"
+    description="{poDisplay>/header/destSiteDesc}"
+    fieldWidth="35%"/>
+    <!-- <Input
+        id="idDestSite"
+        width="100%"
+        editable="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}"
+        value="{poDisplay>/header/destSite}"
+        description="{poDisplay>/header/destSiteDesc}"
+        fieldWidth="35%"
+        valueHelpOnly="true"
+        showValueHelp="true"
+        valueHelpRequest="onDestSiteValueHelp"/> -->
+</VBox>
+
+        <VBox visible="{= (${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT') &amp;&amp; ${poDisplay>/header/hasReturnItems} === true}">
+    <Label text="RETURN REASON"/>
+    <Select
+        id="idSlctTrfReason"
+        width="100%"
+        enabled="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}"
+        selectedKey="{poDisplay>/header/trfReason}"
+        change="onSlctTrfReason"
+        items="{reasons>/results}">
+        <core:Item
+            key="{reasons>Key}"
+            text="{reasons>Value}"/>
+    </Select>
+</VBox>
+
+    </l:Grid>
+
+</VBox>
+				<!-- Table -->
+				<IconTabBar
+    id="idTabBar"
+    expandable="false">
+
+    <items>
+
+        <!-- Line Items -->
+        <IconTabFilter
+            key="ITEMS"
+            text="Line Items">
+            <Toolbar>
+
+                        <Title text="Items" />
+
+                        <ToolbarSpacer />
+                        <Button
+    id="idBtnDeleteItems"
+    icon="sap-icon://delete"
+    text="Delete Items"
+    press="onDeleteSelectedItems"
+    type="Transparent"
+    visible="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}" />
+
+                        <Button
+                            id="idBtnAddArt"
+                            icon="sap-icon://add-product"
+                            text="Add Articles"
+                            press="onAddArticle"
+                            type="Transparent"
+                            visible="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}" />
+
+                    </Toolbar>
+        <ScrollContainer
+    horizontal="true"
+    vertical="false"
+    width="100%"
+    height="100%">    
+            
+
+            <Table
+                id="idTblTransfer"
+                items="{poDisplay>/lineItems}"
+                mode="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT' ? 'MultiSelect' : 'None'}"
+                alternateRowColors="true"
+                contextualWidth="Auto"
+                noDataText="Complete all header fields and click on Add Articles">
+                <headerToolbar>
+
+                    
+
+                </headerToolbar>  
+
+                
+
+                <columns>
+
+                    <Column width="5rem">
+                        <header>
+                            <Label text="ITEM" />
+                        </header>
+                    </Column>
+
+                    <Column width="7rem">
+                        <header>
+                            <Label text="ACC.ASS.CAT" />
+                        </header>
+                    </Column>
+
+                    <Column width="6rem">
+                        <header>
+                            <Label text="ITEM.CAT" />
+                        </header>
+                    </Column>
+
+                    <Column width="9rem">
+                        <header>
+                            <Label text="Article" />
+                        </header>
+                    </Column>
+
+                    <Column width="16rem">
+                        <header>
+                            <Label text="DESCRIPTION" />
+                        </header>
+                    </Column>
+
+                    <Column width="5rem">
+                        <header>
+                            <Label text="QTY" />
+                        </header>
+                    </Column>
+
+                    <Column width="5rem">
+                        <header>
+                            <Label text="UOM" />
+                        </header>
+                    </Column>
+
+                    <Column width="6rem">
+                        <header>
+                            <Label text="RETURN" />
+                        </header>
+                    </Column>
+
+                    <Column width="8rem">
+                        <header>
+                            <Label text="NET VALUE" />
+                        </header>
+                    </Column>
+
+                    <Column width="9rem">
+                        <header>
+                            <Label text="Delivery Date" />
+                        </header>
+                    </Column>
+
+                    <Column width="8rem">
+                        <header>
+                            <Label text="STORAGE LOC." />
+                        </header>
+                    </Column>
+
+                </columns>
+
+                <items>
+
+    <ColumnListItem type="Inactive">
+
+        <cells>
+
+            <!-- ITEM -->
+            <Text text="{poDisplay>itmNo}" wrapping="false" />
+
+            <!-- ACC.ASS.CAT -->
+            <Text text="{poDisplay>accAssCat}" wrapping="false" />
+
+            <!-- ITEM.CAT -->
+            <Text text="{poDisplay>itemCat}" wrapping="false" />
+
+            <!-- ARTICLE (blue clickable link like screenshot) -->
+            <!-- <Link
+                text="{poDisplay>artnumber}"
+                press="onArticlePress" /> -->
+                <!-- ARTICLE -->
+<Input
+    value="{poDisplay>artnumber}"
+    editable="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}"
+    showValueHelp="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}"
+    valueHelpRequest="onAddArticle"
+    change="onArticleNumberChange" />
+
+            <!-- DESCRIPTION -->
+            <Text text="{poDisplay>description}" wrapping="false" />
+
+            <!-- QTY -->
+            <!-- <Text text="{poDisplay>qty}" wrapping="false" /> -->
+            <!-- QTY -->
+<Input
+    value="{poDisplay>qty}"
+    editable="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}"
+    type="Number" />
+
+            <!-- UOM -->
+            <Text text="{poDisplay>uom}" wrapping="false" />
+
+            <!-- RETURN -->
+            <!-- RETURN -->
+<CheckBox
+    selected="{poDisplay>returnFlag}"
+    select="onReturnFlagChange"
+    editable="{= ${viewModel>/screenState} === 'CREATE' || ${viewModel>/screenState} === 'EDIT'}" />
+
+            <!-- NET VALUE -->
+            <!-- NET VALUE -->
+<ObjectNumber
+    number="{
+        path: 'poDisplay>netValue',
+        type: 'sap.ui.model.type.Float',
+        formatOptions: {
+            minFractionDigits: 2,
+            maxFractionDigits: 2,
+            groupingEnabled: true
+        }
+    }"
+    unit="ZAR" />
+
+            <!-- DELIVERY DATE -->
+            <!-- <Text text="{poDisplay>delDate}" wrapping="false" /> -->
+            <!-- DELIVERY DATE -->
+<Text text="{
+    path: 'poDisplay>delDate',
+    type: 'sap.ui.model.type.Date',
+    formatOptions: { style: 'medium' }
+}" wrapping="false" />
+
+            <!-- STORAGE LOC -->
+            <Text text="{poDisplay>storageLoc}" wrapping="false" />
+
+        </cells>
+
+    </ColumnListItem>
+
+</items>
+            </Table>
+
+        </ScrollContainer>  
+        
+
+        </IconTabFilter>
+
+        <!-- General Information -->
+        <IconTabFilter
+            key="GENERAL"
+            text="General Information"
+            visible="{viewModel>/displayMode}">
+
+            <f:SimpleForm
+                editable="false"
+                layout="ResponsiveGridLayout">
+
+                <Label text="Created By" />
+                <Text text="{poDisplay>/header/createdBy}" />
+
+                <Label text="Creation Date" />
+<Text text="{
+    path: 'poDisplay>/header/creationDate',
+    type: 'sap.ui.model.type.Date',
+    formatOptions: { style: 'medium' }
+}" />
+
+            </f:SimpleForm>
+
+        </IconTabFilter>
+
+        <!-- Purchase Order History -->
+        <IconTabFilter
+            key="HISTORY"
+            text="Purchase Order History"
+            visible="{viewModel>/displayMode}">
+
+            <Table
+                id="idTblHistory"
+                items="{poDisplay>/history}">
+
+                <columns>
+
+                    <Column>
+                        <header>
+                            <Label text="Posting Date" />
+                        </header>
+                    </Column>
+
+                    <Column>
+                        <header>
+                            <Label text="Entry Date" />
+                        </header>
+                    </Column>
+
+                    <Column>
+                        <header>
+                            <Label text="Time of Entry" />
+                        </header>
+                    </Column>
+
+                    <Column>
+                        <header>
+                            <Label text="MOV.TYPE" />
+                        </header>
+                    </Column>
+
+                    <Column>
+                        <header>
+                            <Label text="Material Document No." />
+                        </header>
+                    </Column>
+
+                    <Column>
+                        <header>
+                            <Label text="Qty" />
+                        </header>
+                    </Column>
+
+                    <Column>
+                        <header>
+                            <Label text="Amount" />
+                        </header>
+                    </Column>
+
+                </columns>
+
+                <items>
+
+    <ColumnListItem type="Inactive">
+
+        <cells>
+
+            <Text text="{
+    path: 'poDisplay>postingDate',
+    type: 'sap.ui.model.type.Date',
+    formatOptions: { style: 'medium' }
+}" wrapping="false" />
+<Text text="{
+    path: 'poDisplay>entryDate',
+    type: 'sap.ui.model.type.Date',
+    formatOptions: { style: 'medium' }
+}" wrapping="false" />
+            <Text text="{poDisplay>entryTime}" wrapping="false" />
+            <Text text="{poDisplay>movType}" wrapping="false" />
+            <Text text="{poDisplay>matDocNo}" wrapping="false" />
+            <!-- <Text text="{poDisplay>qty}" wrapping="false" /> -->
+            <Input
+    value="{poDisplay>qty}"
+    editable="{= ${viewModel>/screenState} === 'EDIT'}"
+    type="Number" />
+
+            <ObjectNumber
+                number="{poDisplay>amount}"
+                unit="ZAR" />
+
+        </cells>
+
+    </ColumnListItem>
+
+</items>
+
+            </Table>
+
+        </IconTabFilter>
+
+    </items>
+
+</IconTabBar>
+
+			</VBox>
+
+		</content>
+
+		<footer>
+
+			<OverflowToolbar>
+
+				<ToolbarSpacer />
+
+				<Button
+					id="idBtnCreate"
+					text="Create Order"
+					type="Accept"
+					icon="sap-icon://request"
+					press="onSaveDocument"
+                    visible="{= ${viewModel>/screenState} === 'CREATE'}" />
+
+				<Button
+					id="idBtnCancel"
+					text="Cancel"
+					type="Reject"
+					icon="sap-icon://cancel"
+					press="onCancelRequisition"
+                    visible="false" />
+
+			</OverflowToolbar>
+
+		</footer>
+
+	</Page>
+
+</mvc:View>

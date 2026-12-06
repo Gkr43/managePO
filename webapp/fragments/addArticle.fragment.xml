@@ -1,0 +1,36 @@
+<core:FragmentDefinition xmlns="sap.m"
+	xmlns:core="sap.ui.core">
+
+	<TableSelectDialog noDataText="No Products Found" id="dlgArtSelect"
+		title="Select Product"
+		search="handleSearchArtSel"
+		confirm="handleCloseArtSel"
+		cancel="handleCancelArtSel"
+		items="{path : 'artList>/results/'}">
+
+		<ColumnListItem>
+			<cells>
+				<ObjectIdentifier
+					title="{artList>articleNumber}"
+					text="{artList>description}" />
+				<ObjectNumber
+					number="{artList>priceVat}"
+					unit="ZAR" />
+				<ObjectStatus
+					text="{artList>inStock}"
+					state="{= ${artList>inStock} === 'In Stock' ? 'Success' : 'Error' }" />
+			</cells>
+		</ColumnListItem>
+		<columns>
+			<Column>
+				<header><Text text="Article" /></header>
+			</Column>
+			<Column hAlign="End">
+				<header><Text text="Price" /></header>
+			</Column>
+			<Column hAlign="Center">
+				<header><Text text="Stock" /></header>
+			</Column>
+		</columns>
+	</TableSelectDialog>
+</core:FragmentDefinition>
